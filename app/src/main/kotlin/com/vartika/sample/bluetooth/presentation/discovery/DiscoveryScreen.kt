@@ -33,6 +33,7 @@ import com.vartika.sample.bluetooth.domain.model.BluetoothTransport
 import com.vartika.sample.bluetooth.domain.model.DeviceCategory
 import com.vartika.sample.bluetooth.domain.model.DiscoveredDevice
 import com.vartika.sample.bluetooth.domain.model.DiscoveryError
+import com.vartika.sample.bluetooth.domain.model.SignalStrength
 import com.vartika.sample.bluetooth.presentation.theme.BluetoothTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -209,7 +210,9 @@ private fun DeviceRow(device: DiscoveredDevice, modifier: Modifier = Modifier) {
                 }
             },
             trailingContent = device.signalDbm?.let { dbm ->
-                { Text(stringResource(R.string.signal_dbm, dbm)) }
+                signalLabel(device.signalStrength)?.let { label ->
+                    { Text(stringResource(R.string.signal_with_dbm, stringResource(label), dbm)) }
+                }
             },
         )
         HorizontalDivider()
@@ -220,6 +223,14 @@ private fun DeviceRow(device: DiscoveredDevice, modifier: Modifier = Modifier) {
 private fun transportLabel(transport: BluetoothTransport): Int = when (transport) {
     BluetoothTransport.Classic -> R.string.transport_classic
     BluetoothTransport.LowEnergy -> R.string.transport_low_energy
+}
+
+@StringRes
+private fun signalLabel(strength: SignalStrength): Int? = when (strength) {
+    SignalStrength.Strong -> R.string.signal_strong
+    SignalStrength.Fair -> R.string.signal_fair
+    SignalStrength.Weak -> R.string.signal_weak
+    SignalStrength.Unknown -> null
 }
 
 @StringRes

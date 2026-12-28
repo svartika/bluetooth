@@ -8,25 +8,28 @@ import com.vartika.sample.bluetooth.domain.model.DeviceCategory
 import com.vartika.sample.bluetooth.domain.model.DiscoveredDevice
 import com.vartika.sample.bluetooth.domain.model.DiscoveryError
 import com.vartika.sample.bluetooth.domain.model.DiscoveryException
-import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.core.spec.style.FunSpec
+import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.test.runTest
 
-class BluetoothRepositoryImplTest : FunSpec({
+class BluetoothRepositoryImplTest : BehaviorSpec({
 
-    test("combines sightings from every scan source") {
-        runTest {
-            val classic = device("A", BluetoothTransport.Classic)
-            val lowEnergy = device("B", BluetoothTransport.LowEnergy)
+    Given("two scan sources that each find a device") {
+        val classic = device("A", BluetoothTransport.Classic)
+        val lowEnergy = device("B", BluetoothTransport.LowEnergy)
+        val repository = repository(flowOf(classic), flowOf(lowEnergy))
 
-            repository(flowOf(classic), flowOf(lowEnergy)).discoverDevices().toList()
-                .shouldContainExactlyInAnyOrder(classic, lowEnergy)
+        When("devices are discovered") {
+            val sightings = repository.discoverDevices().toList()
+
+            Then("the sightings from both sources are combined") {
+                sightings.shouldContainExactlyInAnyOrder(classic, lowEnergy)
+            }
         }
     }
 
@@ -36,11 +39,15 @@ class BluetoothRepositoryImplTest : FunSpec({
         DiscoveryException(DiscoveryError.BluetoothUnavailable, "off") to
             DiscoveryError.BluetoothUnavailable,
     ).forEach { (cause, expected) ->
-        test("reports ${cause::class.simpleName} as $expected") {
-            runTest {
-                shouldThrow<DiscoveryException> {
-                    repository(flow { throw cause }).discoverDevices().toList()
-                }.error shouldBe expected
+        Given("a scan source that fails with ${cause::class.simpleName}") {
+            val repository = repository(flow { throw cause })
+
+            When("devices are discovered") {
+                val failure = runCatching { repository.discoverDevices().toList() }.exceptionOrNull()
+
+                Then("the failure is reported as $expected") {
+                    failure.shouldBeInstanceOf<DiscoveryException>().error shouldBe expected
+                }
             }
         }
     }

@@ -2,10 +2,10 @@ package com.vartika.sample.bluetooth.data.mapper
 
 import android.bluetooth.BluetoothClass
 import com.vartika.sample.bluetooth.domain.model.DeviceCategory
-import io.kotest.core.spec.style.FunSpec
+import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.shouldBe
 
-class DeviceMapperTest : FunSpec({
+class DeviceMapperTest : BehaviorSpec({
 
     listOf(
         BluetoothClass.Device.Major.PHONE to DeviceCategory.Phone,
@@ -13,8 +13,14 @@ class DeviceMapperTest : FunSpec({
         BluetoothClass.Device.Major.UNCATEGORIZED to DeviceCategory.Unknown,
         null to DeviceCategory.Unknown,
     ).forEach { (majorClass, expected) ->
-        test("maps major device class $majorClass to $expected") {
-            deviceCategoryOf(majorClass) shouldBe expected
+        Given("a major device class of $majorClass") {
+            When("it is mapped to a category") {
+                val category = deviceCategoryOf(majorClass)
+
+                Then("the category is $expected") {
+                    category shouldBe expected
+                }
+            }
         }
     }
 })

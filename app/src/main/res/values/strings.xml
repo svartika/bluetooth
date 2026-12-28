@@ -23,7 +23,11 @@
 
     <string name="unnamed_device">Unnamed device</string>
     <string name="paired">Paired</string>
-    <string name="signal_dbm">%1$d dBm</string>
+    <!-- Strength label, then the measured value, for example "Strong(-48dbm)" -->
+    <string name="signal_with_dbm">%1$s(%2$ddbm)</string>
+    <string name="signal_strong">Strong</string>
+    <string name="signal_fair">Fair</string>
+    <string name="signal_weak">Weak</string>
     <string name="transport_classic">Classic</string>
     <string name="transport_low_energy">Low Energy</string>
     <string name="category_phone">Phone</string>
