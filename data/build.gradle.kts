@@ -21,6 +21,8 @@ android {
 
     testOptions {
         unitTests.all { it.useJUnitPlatform() }
+        // Lets unit tests run code that calls android.util.Log.
+        unitTests.isReturnDefaultValues = true
     }
 }
 

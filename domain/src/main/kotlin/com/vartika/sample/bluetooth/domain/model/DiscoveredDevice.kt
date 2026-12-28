@@ -7,6 +7,8 @@ data class DiscoveredDevice(
     val category: DeviceCategory,
     val transports: Set<BluetoothTransport>,
     val isPaired: Boolean,
+    /** Brand read from the advertisement. Null when it is absent, unknown or ambiguous. */
+    val manufacturer: String? = null,
 ) {
     val signalStrength: SignalStrength
         get() = SignalStrength.fromDbm(signalDbm)
@@ -24,13 +26,26 @@ data class DiscoveredDevice(
             category = newer.category.takeUnless { it == DeviceCategory.Unknown } ?: category,
             transports = transports + newer.transports,
             isPaired = newer.isPaired,
+            manufacturer = newer.manufacturer ?: manufacturer,
         )
     }
 }
 
 enum class BluetoothTransport { Classic, LowEnergy }
 
-enum class DeviceCategory { Phone, Computer, Audio, Wearable, Peripheral, Health, Unknown }
+enum class DeviceCategory {
+    Phone,
+    Computer,
+    Audio,
+    Wearable,
+    Peripheral,
+    Health,
+    Fitness,
+    Sensor,
+    Tracker,
+    Beacon,
+    Unknown,
+}
 
 /** Declared weakest to strongest, so natural ordering compares strength. */
 enum class SignalStrength {

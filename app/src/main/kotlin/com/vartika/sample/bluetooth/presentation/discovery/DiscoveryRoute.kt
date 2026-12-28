@@ -43,6 +43,7 @@ fun DiscoveryRoute(viewModel: DiscoveryViewModel = hiltViewModel()) {
         uiState = uiState,
         onStartScan = viewModel::startScan,
         onStopScan = viewModel::stopScan,
+        onShowNamedOnlyChange = viewModel::onShowNamedOnlyChange,
         onRequestPermissions = { permissionLauncher.launch(BluetoothPermissions.required) },
         onOpenAppSettings = {
             systemScreenLauncher.launch(

@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
@@ -42,6 +43,7 @@ fun DiscoveryScreen(
     uiState: DiscoveryUiState,
     onStartScan: () -> Unit,
     onStopScan: () -> Unit,
+    onShowNamedOnlyChange: (Boolean) -> Unit,
     onRequestPermissions: () -> Unit,
     onOpenAppSettings: () -> Unit,
     onTurnOnBluetooth: () -> Unit,
@@ -90,7 +92,12 @@ fun DiscoveryScreen(
                     if (uiState.devices.isEmpty()) {
                         if (uiState.error == null) CenteredMessage(emptyMessageFor(uiState))
                     } else {
-                        DeviceList(uiState.devices)
+                        NamedOnlyFilter(uiState.showNamedOnly, onShowNamedOnlyChange)
+                        if (uiState.visibleDevices.isEmpty()) {
+                            CenteredMessage(R.string.no_named_devices)
+                        } else {
+                            DeviceList(uiState.visibleDevices)
+                        }
                     }
                 }
             }
@@ -183,6 +190,16 @@ private fun ErrorMessage(error: DiscoveryError) {
 }
 
 @Composable
+private fun NamedOnlyFilter(selected: Boolean, onChange: (Boolean) -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = { onChange(!selected) },
+        label = { Text(stringResource(R.string.named_only)) },
+        modifier = Modifier.padding(horizontal = 16.dp),
+    )
+}
+
+@Composable
 private fun DeviceList(devices: List<DiscoveredDevice>) {
     LazyColumn(Modifier.fillMaxSize()) {
         items(devices, key = { it.address }) { device ->
@@ -194,6 +211,8 @@ private fun DeviceList(devices: List<DiscoveredDevice>) {
 @Composable
 private fun DeviceRow(device: DiscoveredDevice, modifier: Modifier = Modifier) {
     val details = buildList {
+        // Without a name, the title already shows the manufacturer.
+        if (device.name != null) device.manufacturer?.let { add(it) }
         categoryLabel(device.category)?.let { add(stringResource(it)) }
         device.transports.sorted().forEach { add(stringResource(transportLabel(it))) }
         if (device.isPaired) add(stringResource(R.string.paired))
@@ -201,7 +220,7 @@ private fun DeviceRow(device: DiscoveredDevice, modifier: Modifier = Modifier) {
     Column(modifier) {
         ListItem(
             headlineContent = {
-                Text(device.name ?: stringResource(R.string.unnamed_device))
+                Text(deviceTitle(device))
             },
             supportingContent = {
                 Column {
@@ -218,6 +237,12 @@ private fun DeviceRow(device: DiscoveredDevice, modifier: Modifier = Modifier) {
         HorizontalDivider()
     }
 }
+
+@Composable
+private fun deviceTitle(device: DiscoveredDevice): String =
+    device.name
+        ?: device.manufacturer?.let { stringResource(R.string.manufacturer_device, it) }
+        ?: stringResource(R.string.unnamed_device)
 
 @StringRes
 private fun transportLabel(transport: BluetoothTransport): Int = when (transport) {
@@ -241,6 +266,10 @@ private fun categoryLabel(category: DeviceCategory): Int? = when (category) {
     DeviceCategory.Wearable -> R.string.category_wearable
     DeviceCategory.Peripheral -> R.string.category_peripheral
     DeviceCategory.Health -> R.string.category_health
+    DeviceCategory.Fitness -> R.string.category_fitness
+    DeviceCategory.Sensor -> R.string.category_sensor
+    DeviceCategory.Tracker -> R.string.category_tracker
+    DeviceCategory.Beacon -> R.string.category_beacon
     DeviceCategory.Unknown -> null
 }
 
@@ -269,6 +298,7 @@ private fun DevicesPreview() {
                     category = DeviceCategory.Unknown,
                     transports = setOf(BluetoothTransport.LowEnergy),
                     isPaired = false,
+                    manufacturer = "Apple",
                 ),
             ),
         ),
@@ -288,6 +318,7 @@ private fun PreviewScreen(uiState: DiscoveryUiState) {
             uiState = uiState,
             onStartScan = {},
             onStopScan = {},
+            onShowNamedOnlyChange = {},
             onRequestPermissions = {},
             onOpenAppSettings = {},
             onTurnOnBluetooth = {},

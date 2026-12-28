@@ -67,6 +67,10 @@ class DiscoveryViewModel @Inject constructor(
         }
     }
 
+    fun onShowNamedOnlyChange(namedOnly: Boolean) {
+        _uiState.update { it.copy(showNamedOnly = namedOnly) }
+    }
+
     fun stopScan() {
         scanJob?.cancel()
         scanJob = null

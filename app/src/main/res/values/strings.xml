@@ -22,6 +22,10 @@
     <string name="error_scan_failed">The scan failed. Wait a few seconds and try again.</string>
 
     <string name="unnamed_device">Unnamed device</string>
+    <!-- An unnamed device whose brand is known, for example "Apple device" -->
+    <string name="manufacturer_device">%1$s device</string>
+    <string name="named_only">Named only</string>
+    <string name="no_named_devices">No named devices found. Turn off "Named only" to see the others.</string>
     <string name="paired">Paired</string>
     <!-- Strength label, then the measured value, for example "Strong(-48dbm)" -->
     <string name="signal_with_dbm">%1$s(%2$ddbm)</string>
@@ -36,4 +40,8 @@
     <string name="category_wearable">Wearable</string>
     <string name="category_peripheral">Accessory</string>
     <string name="category_health">Health</string>
+    <string name="category_fitness">Fitness</string>
+    <string name="category_sensor">Sensor</string>
+    <string name="category_tracker">Tracker</string>
+    <string name="category_beacon">Beacon</string>
 </resources>

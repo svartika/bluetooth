@@ -21,7 +21,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import javax.inject.Inject
 
-/** Finds Bluetooth Classic devices in discoverable mode. Completes when the system's inquiry ends. */
+/**
+ * Runs the system's discovery, which finds discoverable Classic devices and also some Low Energy
+ * ones. Completes when the discovery ends.
+ */
 @SuppressLint("MissingPermission") // The repository turns SecurityException into a domain error.
 class ClassicScanDataSource @Inject constructor(
     @param:ApplicationContext private val context: Context,
@@ -82,7 +85,7 @@ class ClassicScanDataSource @Inject constructor(
         ) ?: return null
         val rssi = getShortExtra(BluetoothDevice.EXTRA_RSSI, Short.MIN_VALUE)
         return device.toDiscoveredDevice(
-            transport = BluetoothTransport.Classic,
+            foundBy = BluetoothTransport.Classic,
             advertisedName = getStringExtra(BluetoothDevice.EXTRA_NAME),
             signalDbm = rssi.takeIf { it != Short.MIN_VALUE }?.toInt(),
         )
