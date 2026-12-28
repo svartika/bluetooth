@@ -1,6 +1,8 @@
 package com.vartika.sample.bluetooth.domain.model
 
-/** The only failure that [com.vartika.sample.bluetooth.domain.repository.BluetoothRepository] flows throw. */
+import com.vartika.sample.bluetooth.domain.repository.BluetoothRepository
+
+/** The only failure that [BluetoothRepository] flows throw. */
 class DiscoveryException(
     val error: DiscoveryError,
     message: String,

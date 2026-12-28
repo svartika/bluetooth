@@ -33,7 +33,7 @@ class DiscoverDevicesUseCaseTest : BehaviorSpec({
         When("the results are collected") {
             val addresses = mutableListOf<List<String>>()
             discoverDevices().test {
-                repeat(3) { addresses += awaitItem().map { it.address } }
+                repeat(3) { addresses += awaitItem().map { device -> device.address } }
                 awaitComplete()
             }
 

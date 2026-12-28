@@ -55,10 +55,13 @@ enum class SignalStrength {
     Strong;
 
     companion object {
+        private const val STRONG_MIN_DBM = -60
+        private const val FAIR_MIN_DBM = -80
+
         fun fromDbm(dbm: Int?): SignalStrength = when {
             dbm == null -> Unknown
-            dbm >= -60 -> Strong
-            dbm >= -80 -> Fair
+            dbm >= STRONG_MIN_DBM -> Strong
+            dbm >= FAIR_MIN_DBM -> Fair
             else -> Weak
         }
     }
