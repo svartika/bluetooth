@@ -159,6 +159,27 @@ class DiscoveryViewModelTest : BehaviorSpec({
             }
         }
     }
+
+    Given("a scan that found a named and an unnamed device") {
+        val unnamed = DEVICE.copy(address = "B", name = null)
+        val repository = FakeBluetoothRepository(listOf(DEVICE, unnamed))
+        val viewModel = viewModel(repository)
+        viewModel.onPermissionsResult(granted = true)
+
+        When("the user shows named devices only, then all of them again") {
+            viewModel.onShowNamedOnlyChange(true)
+            val filtered = viewModel.uiState.value
+            viewModel.onShowNamedOnlyChange(false)
+            val unfiltered = viewModel.uiState.value
+
+            Then("the filter hides the unnamed device") {
+                filtered.visibleDevices shouldContainExactly listOf(DEVICE)
+            }
+            Then("turning it off brings the device back without a new scan") {
+                unfiltered.visibleDevices shouldContainExactly listOf(DEVICE, unnamed)
+            }
+        }
+    }
 })
 
 private val DEVICE = DiscoveredDevice(
@@ -175,8 +196,10 @@ private fun viewModel(repository: BluetoothRepository) = DiscoveryViewModel(
     discoverDevices = DiscoverDevicesUseCase(repository),
 )
 
-/** Finds [DEVICE], then keeps scanning until cancelled, like a real Low Energy scan. */
-private class FakeBluetoothRepository : BluetoothRepository {
+/** Finds [devices], then keeps scanning until cancelled, like a real Low Energy scan. */
+private class FakeBluetoothRepository(
+    private val devices: List<DiscoveredDevice> = listOf(DEVICE),
+) : BluetoothRepository {
     val status = MutableStateFlow(BluetoothStatus.Ready)
     var failure: DiscoveryException? = null
     var activeScans = 0
@@ -188,7 +211,7 @@ private class FakeBluetoothRepository : BluetoothRepository {
         failure?.let { throw it }
         activeScans++
         try {
-            emit(DEVICE)
+            devices.forEach { emit(it) }
             awaitCancellation()
         } finally {
             activeScans--

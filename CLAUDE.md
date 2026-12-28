@@ -31,8 +31,13 @@ Check scanning on a real phone. An emulator only has a simulated radio and canno
   `callbackFlow` must release the radio and its receiver in `awaitClose`, without throwing.
 - To add another way of finding devices, implement `BluetoothScanDataSource` and add an `@IntoSet`
   binding. The repository does not change.
+- One failing source must not stop the others. Report an error only when all sources fail, and log
+  each failure in the repository.
+- Take Classic or Low Energy from `transportsOf`, not from which scan found the device.
+- Company and service identifiers in `AdvertisementInfo.kt` come from the Bluetooth SIG list. Leave
+  out chip makers and formats that several brands share (iBeacon, Swift Pair, Fast Pair).
 - `DiscoverDevicesUseCase` owns the time limit, merging by address and sorting.
-- A newer sighting must not erase a known name, signal or category (`DiscoveredDevice.mergedWith`).
+- A newer sighting must not erase a known name, signal, category or manufacturer (`DiscoveredDevice.mergedWith`).
 - Sort by `SignalStrength`, not raw dBm, or the list reorders constantly.
 - The scan continues through a rotation but stops in the background.
 

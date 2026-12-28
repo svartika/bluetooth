@@ -7,4 +7,5 @@ class DiscoveryException(
     cause: Throwable? = null,
 ) : Exception(message, cause)
 
+/** Declared most actionable first, so natural ordering picks the error worth showing. */
 enum class DiscoveryError { PermissionDenied, BluetoothUnavailable, ScanFailed }

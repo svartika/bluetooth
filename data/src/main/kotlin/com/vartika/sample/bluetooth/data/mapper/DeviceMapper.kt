@@ -9,17 +9,39 @@ import com.vartika.sample.bluetooth.domain.model.DiscoveredDevice
 
 @SuppressLint("MissingPermission") // Callers handle SecurityException.
 internal fun BluetoothDevice.toDiscoveredDevice(
-    transport: BluetoothTransport,
+    foundBy: BluetoothTransport,
     advertisedName: String?,
     signalDbm: Int?,
+    advertisement: AdvertisementInfo = AdvertisementInfo(),
 ) = DiscoveredDevice(
     address = address,
     name = (advertisedName ?: name)?.takeIf { it.isNotBlank() },
     signalDbm = signalDbm,
-    category = deviceCategoryOf(bluetoothClass?.majorDeviceClass),
-    transports = setOf(transport),
+    category = deviceCategoryOf(bluetoothClass?.majorDeviceClass)
+        .takeUnless { it == DeviceCategory.Unknown }
+        ?: advertisement.category,
+    transports = transportsOf(type, foundBy),
     isPaired = bondState == BluetoothDevice.BOND_BONDED,
+    manufacturer = advertisement.manufacturer,
 )
+
+/**
+ * Trusts the type Android reports, because Classic discovery also returns Low Energy devices.
+ * A Low Energy scan result is itself proof of Low Energy, whatever the type says.
+ */
+internal fun transportsOf(deviceType: Int, foundBy: BluetoothTransport): Set<BluetoothTransport> {
+    val reported = when (deviceType) {
+        BluetoothDevice.DEVICE_TYPE_CLASSIC -> setOf(BluetoothTransport.Classic)
+        BluetoothDevice.DEVICE_TYPE_LE -> setOf(BluetoothTransport.LowEnergy)
+        BluetoothDevice.DEVICE_TYPE_DUAL ->
+            setOf(BluetoothTransport.Classic, BluetoothTransport.LowEnergy)
+        else -> emptySet()
+    }
+    return when (foundBy) {
+        BluetoothTransport.LowEnergy -> reported + foundBy
+        BluetoothTransport.Classic -> reported.ifEmpty { setOf(foundBy) }
+    }
+}
 
 internal fun deviceCategoryOf(majorDeviceClass: Int?): DeviceCategory = when (majorDeviceClass) {
     BluetoothClass.Device.Major.PHONE -> DeviceCategory.Phone

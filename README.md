@@ -18,11 +18,14 @@ compile. The data layer implements the repository interface that the domain laye
 1. `DiscoveryViewModel` collects `DiscoverDevicesUseCase`.
 2. The use case limits the scan to 30 seconds, merges repeated sightings by address and sorts them.
 3. `BluetoothRepositoryImpl` runs every bound `BluetoothScanDataSource` at once and turns platform
-   errors into `DiscoveryException`.
+   errors into `DiscoveryException`. If one source fails, the others continue. The scan fails only
+   when every source has failed.
 4. Cancelling the collection stops the scan on the radio.
 
 ## Limits
 
+- Many Low Energy devices send no name. The app then shows the manufacturer if the advertisement
+  identifies it. The known brands are listed in `AdvertisementInfo.kt`.
 - Bluetooth discovery uses the Bluetooth radio, not Wi-Fi.
 - Classic devices appear only while they are in pairing (discoverable) mode.
 - On Android 12 and higher the app declares `neverForLocation`, so Android leaves some beacons out.

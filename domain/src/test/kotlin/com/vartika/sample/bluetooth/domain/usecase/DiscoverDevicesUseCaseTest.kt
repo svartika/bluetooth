@@ -54,7 +54,7 @@ class DiscoverDevicesUseCaseTest : BehaviorSpec({
             signalDbm = -70,
             category = DeviceCategory.Audio,
             transport = BluetoothTransport.Classic,
-        )
+        ).copy(manufacturer = "Bose")
         val lowEnergy = device(
             address = "A",
             signalDbm = -50,
