@@ -46,7 +46,7 @@ internal fun advertisementInfoOf(
 internal fun shortServiceIdOf(uuid: UUID): Int? {
     val isShort = uuid.leastSignificantBits == BASE_UUID.leastSignificantBits &&
         (uuid.mostSignificantBits and SHORT_ID_MASK.inv()) == BASE_UUID.mostSignificantBits
-    return if (isShort) ((uuid.mostSignificantBits and SHORT_ID_MASK) ushr 32).toInt() else null
+    return if (isShort) ((uuid.mostSignificantBits and SHORT_ID_MASK) ushr SHORT_ID_SHIFT).toInt() else null
 }
 
 /** Formats that any brand may send under the identifier of the company that designed them. */
@@ -66,6 +66,7 @@ private val SWIFT_PAIR_PREFIX = byteArrayOf(0x03)
 
 private val BASE_UUID = UUID.fromString("00000000-0000-1000-8000-00805f9b34fb")
 private const val SHORT_ID_MASK = 0x0000FFFF_00000000L
+private const val SHORT_ID_SHIFT = 32
 
 // Common consumer brands from https://www.bluetooth.com/specifications/assigned-numbers/.
 // Chip makers are left out because their identifier does not tell who made the device.

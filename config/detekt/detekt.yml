@@ -1,0 +1,16 @@
+# Only the differences from detekt's default config.
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+
+complexity:
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    ignoreAnnotatedFunctions: ['Composable', 'Preview']
+
+style:
+  UnnecessaryFullyQualifiedName:
+    active: true
+  UnusedPrivateFunction:
+    ignoreAnnotated: ['Preview']

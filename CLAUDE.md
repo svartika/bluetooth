@@ -68,8 +68,19 @@ Check scanning on a real phone. An emulator only has a simulated radio and canno
 - Use small handwritten fakes. There is no mocking library.
 - Add or change a test with every behaviour change.
 
+## Before opening a PR
+
+- Detekt and lint must both pass before a PR is opened for review:
+  `./gradlew detektMain detektTest lintDebug`. Use these detekt tasks, not plain `detekt`, because the
+  `UnnecessaryFullyQualifiedName` rule needs type resolution.
+- Fix the findings. Do not add a baseline. Use `@Suppress` only when the code is right as it is, with
+  a comment that says why.
+- Detekt rules live in `config/detekt/detekt.yml`, which lists only the differences from the defaults.
+
 ## Style
 
 - Official Kotlin code style. Comments are short and explain why, not what.
+- Do not use fully qualified names in code or KDoc. Import the type and use its short name. If two
+  names clash, use an import alias (`import ... as ...`).
 - Dependency versions go in `gradle/libs.versions.toml`.
 - Update `README.md` when behaviour it describes changes.
